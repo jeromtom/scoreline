@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scoreline: the scoreline in your statusline</title>
+<meta name="description" content="Live FIFA World Cup scores in your terminal and your coding agent's status line. One POSIX script, no API key, never a blocked render.">
+<meta property="og:title" content="Scoreline">
+<meta property="og:description" content="The scoreline in your statusline. Live World Cup scores for Claude Code and any terminal.">
+<meta property="og:url" content="https://wcsl.jeromtom.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+</head>
+<body>
+
+<svg class="pitch" aria-hidden="true" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMin slice">
+  <line x1="0" y1="450" x2="1200" y2="450"/>
+  <circle cx="600" cy="450" r="160"/>
+  <circle cx="600" cy="450" r="4" fill="currentColor" stroke="none"/>
+</svg>
+
+<header class="hero">
+  <p class="eyebrow"><span class="chip chip-live" id="hero-chip">KO</span> FIFA WORLD CUP 2026 &middot; IN YOUR TERMINAL</p>
+  <h1>The scoreline<br>in your statusline.</h1>
+  <p class="lede">Scoreline keeps the live World Cup score at the edge of your coding agent. One POSIX shell script, no API key, and it never blocks a render. Built for people shipping code in between matches.</p>
+
+  <div class="terminal" role="img" aria-label="A terminal running Claude Code with the live World Cup score in the status line">
+    <div class="terminal-bar">
+      <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+      <span class="terminal-title">jerom@rexin: ~/drone-telemetry &middot; claude</span>
+    </div>
+    <div class="terminal-body">
+      <p class="t-dim">&gt; fix the MAVLink heartbeat timeout in telemetry.py</p>
+      <p class="t-dim">&#9679; Updated <span class="t-cyan">telemetry.py</span> with a 3s heartbeat watchdog</p>
+      <p class="t-dim">&#10003; All 14 tests passing</p>
+      <p class="t-cursor">&gt;<span class="blink">&block;</span></p>
+      <p class="statusline" id="statusline">
+        <span class="t-blue">~/drone-telemetry</span><span class="sep">&nbsp;&nbsp;</span><span class="t-green">main</span><span class="sep">&nbsp;&nbsp;</span><span class="t-yellow">Fable 5</span><span class="sep">&nbsp;&nbsp;</span><span class="t-cyan">&#129504; 56K/200K</span><span class="sep">&nbsp;&nbsp;</span><span class="t-dim" id="sl-clock">&#128336; 21:47</span><span class="sep">&nbsp;&nbsp;</span><span class="t-green sl-score" id="sl-score">&#9917; USA 1-0 BIH 45'+5'</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="install-row">
+    <code id="install-cmd">git clone https://github.com/jeromtom/scoreline && cd scoreline && ./install.sh</code>
+    <button class="copy-btn" id="copy-btn" aria-label="Copy install command">copy</button>
+  </div>
+  <p class="install-note">Needs curl and jq. macOS and Linux. <a href="https://github.com/jeromtom/scoreline">Source on GitHub &rarr;</a></p>
+</header>
+
+<section class="scorebugs-section" aria-label="Today's matches">
+  <p class="strip-label" id="strip-label">TODAY AT THE WORLD CUP</p>
+  <div class="scorebugs" id="scorebugs">
+    <div class="bug bug-post">
+      <span class="bug-status">FT</span>
+      <span class="bug-team">ENG</span><span class="bug-score">2-1</span><span class="bug-team">COD</span>
+    </div>
+    <div class="bug bug-post">
+      <span class="bug-status">AET</span>
+      <span class="bug-team">BEL</span><span class="bug-score">3-2</span><span class="bug-team">SEN</span>
+    </div>
+    <div class="bug bug-live">
+      <span class="bug-status"><span class="live-dot"></span>45'+5'</span>
+      <span class="bug-team">USA</span><span class="bug-score">1-0</span><span class="bug-team">BIH</span>
+    </div>
+  </div>
+  <p class="strip-note" id="strip-note">Sample scores. Your browser could not reach the live feed.</p>
+</section>
+
+<section class="section">
+  <p class="eyebrow"><span class="chip">45'</span> HOW IT WORKS</p>
+  <h2>Fast in the way statuslines need.</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Reads, never waits</h3>
+      <p>Your agent re-renders the status line several times a second. <code>scoreline statusline</code> only reads a local cache file and returns in about 34 milliseconds. No network on the hot path, ever.</p>
+    </div>
+    <div class="card">
+      <h3>One polite fetch</h3>
+      <p>When the cache goes stale (60 seconds during a live match, 5 minutes otherwise) a single lock-guarded background refresh runs. Concurrent renders never stampede the feed.</p>
+    </div>
+    <div class="card">
+      <h3>Fails silently</h3>
+      <p>Network down, feed changed, jq missing: the segment prints nothing or keeps the last known score. Your status line never breaks because a football API had a bad day.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <p class="eyebrow"><span class="chip">75'</span> FOUR MODES</p>
+  <h2>A command for every screen you have.</h2>
+  <div class="modes">
+    <div class="mode-list">
+      <div class="mode"><code>scoreline</code><p>Today's matches: scores, clocks, venues, kickoffs in your local time.</p></div>
+      <div class="mode"><code>scoreline watch</code><p>Auto-refreshing table for a spare pane. Ctrl-C to exit.</p></div>
+      <div class="mode"><code>scoreline statusline</code><p>One compact cached segment, built for status lines.</p></div>
+      <div class="mode"><code>scoreline refresh</code><p>Force-refresh the cache.</p></div>
+    </div>
+    <div class="terminal terminal-small">
+      <div class="terminal-bar">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="terminal-title">scoreline</span>
+      </div>
+      <div class="terminal-body">
+        <p><span class="t-yellow">FIFA World Cup 2026</span>  <span class="t-dim">(Thu 02 Jul, 21:47 IST)</span></p>
+        <p class="t-dim">  FT           ENG 2-1 COD     Mercedes-Benz Stadium</p>
+        <p class="t-dim">  AET          BEL 3-2 SEN     Lumen Field</p>
+        <p><span class="t-green">  LIVE 45'+5'</span>  USA 1-0 BIH     <span class="t-dim">Levi's Stadium</span></p>
+        <p>  Fri 23:30    AUS v EGY       <span class="t-dim">AT&amp;T Stadium</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <p class="eyebrow"><span class="chip">90'</span> INTEGRATE</p>
+  <h2>Two lines into Claude Code.</h2>
+  <div class="integrate">
+    <div class="snippet">
+      <p class="snippet-label">No status line yet? Point Claude Code at Scoreline in <code>~/.claude/settings.json</code>:</p>
+      <pre><code>{
+  "statusLine": {
+    "type": "command",
+    "command": "~/.local/bin/scoreline statusline"
+  }
+}</code></pre>
+    </div>
+    <div class="snippet">
+      <p class="snippet-label">Already have a statusline script? Append one segment:</p>
+      <pre><code>sl_str=$("$HOME/.local/bin/scoreline" statusline 2&gt;/dev/null)
+line="$line  $sl_str"</code></pre>
+    </div>
+  </div>
+  <p class="integrate-note">Codex CLI has no statusline hook, so run <code>scoreline watch</code> in a spare pane there. The segment prints nothing between tournaments, so your status line stays clean until the football returns.</p>
+</section>
+
+<footer class="footer">
+  <p class="eyebrow"><span class="chip">FT</span> FULL TIME</p>
+  <p>Built by Jerom Palimattom Tom &middot; <a href="https://github.com/jeromtom/scoreline">GitHub</a> &middot; MIT License</p>
+  <p class="footer-fine">Scores from ESPN's public scoreboard API. Unofficial, unaffiliated with FIFA or ESPN. Works for other competitions too: set <code>WC_LEAGUE</code>.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
