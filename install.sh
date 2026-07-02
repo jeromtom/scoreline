@@ -1,15 +1,22 @@
 #!/bin/sh
-# Symlink worldcup.sh into ~/.local/bin as `worldcup`.
+# Symlink scoreline.sh into ~/.local/bin as `scoreline`.
 set -e
 
 here=$(cd "$(dirname "$0")" && pwd)
 bin_dir="$HOME/.local/bin"
 
 mkdir -p "$bin_dir"
-chmod +x "$here/worldcup.sh"
-ln -sf "$here/worldcup.sh" "$bin_dir/worldcup"
+chmod +x "$here/scoreline.sh"
+ln -sf "$here/scoreline.sh" "$bin_dir/scoreline"
 
-echo "Installed: $bin_dir/worldcup -> $here/worldcup.sh"
+# Clean up the pre-rename command name if it points at this project
+if [ -L "$bin_dir/worldcup" ]; then
+  case "$(readlink "$bin_dir/worldcup")" in
+    *worldcup.sh|"$here"/*) rm -f "$bin_dir/worldcup" ;;
+  esac
+fi
+
+echo "Installed: $bin_dir/scoreline -> $here/scoreline.sh"
 
 case ":$PATH:" in
   *":$bin_dir:"*) ;;
@@ -22,6 +29,6 @@ if ! command -v jq >/dev/null 2>&1; then
 fi
 
 echo
-echo "Try it:            worldcup"
-echo "Statusline mode:   worldcup statusline"
+echo "Try it:            scoreline"
+echo "Statusline mode:   scoreline statusline"
 echo "See README.md for Claude Code statusline integration."

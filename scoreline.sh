@@ -1,13 +1,14 @@
 #!/bin/sh
-# worldcup.sh - live FIFA World Cup scores for your terminal and statusline.
+# scoreline.sh - Scoreline: the scoreline in your statusline.
+# Live FIFA World Cup scores for your terminal and coding-agent status line.
 #
 # Data source: ESPN public scoreboard API (unofficial, no API key needed).
 #
 # Usage:
-#   worldcup.sh              table of today's matches
-#   worldcup.sh statusline   one compact cached segment for a statusline (never blocks)
-#   worldcup.sh refresh      force-refresh the cache
-#   worldcup.sh watch        auto-refreshing table, Ctrl-C to exit
+#   scoreline.sh              table of today's matches
+#   scoreline.sh statusline   one compact cached segment for a statusline (never blocks)
+#   scoreline.sh refresh      force-refresh the cache
+#   scoreline.sh watch        auto-refreshing table, Ctrl-C to exit
 #
 # Environment:
 #   WC_CACHE_DIR        cache location (default: ~/.cache/wc-statusline)
@@ -148,7 +149,7 @@ fmt_local_time() {
 
 print_table() {
   if ! have_jq; then
-    echo "worldcup.sh: jq is required (brew install jq)" >&2
+    echo "scoreline.sh: jq is required (brew install jq)" >&2
     exit 1
   fi
   # Foreground refresh when stale; fall back to the old cache if it fails
@@ -156,7 +157,7 @@ print_table() {
     do_refresh || true
   fi
   if [ ! -f "$CACHE" ]; then
-    echo "worldcup.sh: could not reach ESPN and no cached data yet" >&2
+    echo "scoreline.sh: could not reach ESPN and no cached data yet" >&2
     exit 1
   fi
 
@@ -212,7 +213,7 @@ case "$MODE" in
     ;;
   table)      print_table ;;
   *)
-    echo "usage: worldcup.sh [statusline|refresh|watch]" >&2
+    echo "usage: scoreline.sh [statusline|refresh|watch]" >&2
     exit 2
     ;;
 esac
